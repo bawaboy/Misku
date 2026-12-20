@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Track & Jump" />
+  <meta name="theme-color" content="#06090F" />
+  <title>Track &amp; Jump — Système</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Rajdhani', 'Space Grotesk', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Rajdhani', 'Space Grotesk', 'sans-serif']
+          },
+          colors: {
+            sysBg: '#06090F',
+            sysPanel: '#0C1320',
+            sysCyan: '#00E5FF',
+            sysGold: '#FFB800',
+            sysAlert: '#FF4D2D'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --sys-cyan: #00E5FF;
+      --sys-gold: #FFB800;
+      --sys-alert: #FF4D2D;
+    }
+
+    html, body {
+      background-color: #06090F;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.08) 0%, transparent 45%),
+        linear-gradient(rgba(0, 229, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: #E6F4FF;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      padding-top: var(--safe-top);
+      padding-bottom: calc(114px + var(--safe-bottom));
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .bottom-nav-safe { padding-bottom: calc(10px + var(--safe-bottom)); }
+    .timer-pill-offset { bottom: calc(78px + var(--safe-bottom)); }
+
+    /* Panneau HUD style Solo Leveling */
+    .hud-panel {
+      background: linear-gradient(180deg, rgba(12, 19, 32, 0.94) 0%, rgba(8, 13, 24, 0.96) 100%);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.06), inset 0 1px 0 rgba(0, 229, 255, 0.14);
+      position: relative;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    }
+
+    .hud-panel-gold {
+      border-color: rgba(255, 184, 0, 0.45);
+      box-shadow: 0 0 20px rgba(255, 184, 0, 0.08), inset 0 1px 0 rgba(255, 184, 0, 0.2);
+    }
+
+    .hud-panel-alert {
+      border-color: rgba(255, 77, 45, 0.55);
+      box-shadow: 0 0 20px rgba(255, 77, 45, 0.12), inset 0 1px 0 rgba(255, 77, 45, 0.2);
+    }
+
+    .hud-glow-text {
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+    }
+
+    .hud-gold-text {
+      text-shadow: 0 0 12px rgba(255, 184, 0, 0.45);
+    }
+
+    .hud-btn-primary {
+      background: linear-gradient(90deg, #00B8D4 0%, #00E5FF 100%);
+      color: #041019;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    .hud-btn-sub {
+      background: rgba(6, 9, 15, 0.85);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+    }
+
+    .hud-bar-track {
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .hud-bar-fill {
+      background: linear-gradient(90deg, #008CA8 0%, #00E5FF 100%);
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.65);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hud-bar-fill-gold {
+      background: linear-gradient(90deg, #D98A00 0%, #FFB800 100%);
+      box-shadow: 0 0 10px rgba(255, 184, 0, 0.65);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* ============================================================
+       ANIMATIONS SVG DES MOUVEMENTS (HORS LIGNE, CSS @keyframes)
+       ============================================================ */
+    @keyframes anim-squat-hip {
+      0%, 100% { transform: translateY(0px); }
+      45%, 55% { transform: translateY(18px); }
+    }
+    @keyframes anim-hinge {
+      0%, 100% { transform: rotate(0deg); }
+      45%, 55% { transform: rotate(42deg); }
+    }
+    @keyframes anim-press-v {
+      0%, 100% { transform: translateY(0px); }
+      45%, 55% { transform: translateY(-22px); }
+    }
+    @keyframes anim-press-h {
+      0%, 100% { transform: translateX(0px); }
+      45%, 55% { transform: translateX(18px); }
+    }
+    @keyframes anim-row-pull {
+      0%, 100% { transform: translateX(0px); }
+      45%, 55% { transform: translateX(-18px); }
+    }
+    @keyframes anim-pullup {
+      0%, 100% { transform: translateY(14px); }
+      45%, 55% { transform: translateY(-8px); }
+    }
+    @keyframes anim-dips {
+      0%, 100% { transform: translateY(0px); }
+      45%, 55% { transform: translateY(16px); }
+    }
+    @keyframes anim-jump {
+      0%, 100% { transform: translate(0px, 0px); }
+      20% { transform: translate(0px, 12px); }
+      50%, 60% { transform: translate(24px, -24px); }
+      80% { transform: translate(24px, -10px); }
+    }
+    @keyframes anim-calf {
+      0%, 100% { transform: translateY(0px); }
+      45%, 55% { transform: translateY(-10px); }
+    }
+    @keyframes anim-curl-arm {
+      0%, 100% { transform: rotate(0deg); }
+      45%, 55% { transform: rotate(-105deg); }
+    }
+    @keyframes anim-triceps-arm {
+      0%, 100% { transform: rotate(-20deg); }
+      45%, 55% { transform: rotate(35deg); }
+    }
+    @keyframes anim-leg-curl {
+      0%, 100% { transform: rotate(0deg); }
+      45%, 55% { transform: rotate(-75deg); }
+    }
+    @keyframes anim-fly-left {
+      0%, 100% { transform: rotate(-55deg); }
+      45%, 55% { transform: rotate(-6deg); }
+    }
+    @keyframes anim-fly-right {
+      0%, 100% { transform: rotate(55deg); }
+      45%, 55% { transform: rotate(6deg); }
+    }
+    @keyframes anim-walk {
+      0%, 100% { transform: translateX(-14px); }
+      50% { transform: translateX(14px); }
+    }
+    @keyframes anim-iso-pulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    @keyframes anim-medball {
+      0%, 100% { transform: translateX(0px); opacity: 1; }
+      50% { transform: translateX(46px); opacity: 0.9; }
+      80% { transform: translateX(10px); opacity: 0.6; }
+    }
+    .svg-anim-squat { animation: anim-squat-hip 2.4s ease-in-out infinite; }
+    .svg-anim-hinge { transform-origin: 90px 82px; animation: anim-hinge 2.4s ease-in-out infinite; }
+    .svg-anim-press-v { animation: anim-press-v 2.2s ease-in-out infinite; }
+    .svg-anim-press-h { animation: anim-press-h 2.2s ease-in-out infinite; }
+    .svg-anim-row-pull { animation: anim-row-pull 2.2s ease-in-out infinite; }
+    .svg-anim-pullup { animation: anim-pullup 2.5s ease-in-out infinite; }
+    .svg-anim-dips { animation: anim-dips 2.4s ease-in-out infinite; }
+    .svg-anim-jump { animation: anim-jump 2.4s ease-in-out infinite; }
+    .svg-anim-calf { animation: anim-calf 2.0s ease-in-out infinite; }
+    .svg-anim-curl { transform-origin: 100px 62px; animation: anim-curl-arm 2.0s ease-in-out infinite; }
+    .svg-anim-triceps { transform-origin: 96px 66px; animation: anim-triceps-arm 2.0s ease-in-out infinite; }
+    .svg-anim-leg-curl { transform-origin: 112px 74px; animation: anim-leg-curl 2.2s ease-in-out infinite; }
+    .svg-anim-fly-l { transform-origin: 90px 58px; animation: anim-fly-left 2.4s ease-in-out infinite; }
+    .svg-anim-fly-r { transform-origin: 110px 58px; animation: anim-fly-right 2.4s ease-in-out infinite; }
+    .svg-anim-walk { animation: anim-walk 3.2s ease-in-out infinite; }
+    .svg-anim-iso { animation: anim-iso-pulse 1.6s ease-in-out infinite; }
+    .svg-anim-medball { animation: anim-medball 1.8s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased text-[#E6F4FF]">
+
+  <!-- EN-TÊTE HUD FIXE -->
+  <header class="sticky top-0 z-30 bg-[#06090F]/90 backdrop-blur-xl border-b border-[#00E5FF]/25 px-4 py-2.5">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 bg-[#0C1320] border border-[#00E5FF]/60 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(0,229,255,0.25)]" style="clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);">
+          <svg class="w-5 h-5 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-wider uppercase text-white hud-glow-text truncate leading-none">Track &amp; Jump</h1>
+            <span id="header-rank-pill" class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest border border-[#FFB800]/60 bg-[#FFB800]/15 text-[#FFB800] leading-none">RANG E</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase text-[#00E5FF]/80 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#00E5FF] shadow-[0_0_6px_#00E5FF]"></span>
+            <span>SYSTÈME EN LIGNE · LOCAL</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-open-profile" type="button" class="min-h-[42px] flex items-center gap-1.5 px-3 bg-[#0C1320] border border-[#00E5FF]/35 text-xs font-bold uppercase tracking-wider text-[#E6F4FF] hover:border-[#00E5FF] active:scale-95 transition">
+        <svg class="w-4 h-4 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Profil</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="max-w-lg mx-auto px-4 pt-4 pb-8 space-y-4">
+
+    <!-- ===================== ONGLET 1 : STATUT ===================== -->
+    <section id="view-home" class="space-y-4">
+
+      <!-- FENÊTRE DE STATUT DU JOUEUR -->
+      <div class="hud-panel p-4 space-y-3.5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00E5FF]">[ FENÊTRE DE STATUT ]</p>
+            <h2 class="text-xl font-bold uppercase tracking-wide text-white mt-0.5">ATHLÈTE · BASKET</h2>
+            <p class="text-xs text-slate-400">Classe : Hybride Explosif / Hypertrophie</p>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Rang</span>
+            <span id="status-rank-badge" class="text-3xl font-bold text-[#FFB800] hud-gold-text leading-none">E</span>
+          </div>
+        </div>
+
+        <!-- Niveau & Barre d'XP -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold tracking-wider uppercase">
+            <span class="text-white">NIVEAU <span id="status-level" class="text-[#00E5FF] tabular-nums">1</span></span>
+            <span class="text-slate-300 tabular-nums"><span id="status-xp-current" class="text-[#00E5FF]">0</span> / <span id="status-xp-next">200</span> XP</span>
+          </div>
+          <div class="w-full h-2.5 hud-bar-track">
+            <div id="status-xp-bar" class="h-full hud-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- 4 Mini-barres de stats -->
+        <div id="status-stats-grid" class="grid grid-cols-2 gap-2.5 pt-1"></div>
+      </div>
+
+      <!-- CYCLE HEBDOMADAIRE -->
+      <div class="hud-panel p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00E5FF]">Cycle Hebdomadaire</h2>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#FFB800]">10h Basket / Sem.</span>
+        </div>
+        <div id="week-strip" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- ÉTAT DE STAMINA (READINESS CHECK) -->
+      <div class="hud-panel p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-[0.18em] text-white">État de Stamina</h2>
+            <p class="text-[11px] text-slate-400">Ajuste le volume des donjons du jour</p>
+          </div>
+          <span id="stamina-tag" class="text-[10px] font-bold uppercase tracking-widest text-[#00E5FF]">100%</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-readiness="fresh" class="readiness-btn min-h-[42px] py-2 px-2 text-xs font-bold uppercase tracking-wider border transition active:scale-95">Frais</button>
+          <button type="button" data-readiness="medium" class="readiness-btn min-h-[42px] py-2 px-2 text-xs font-bold uppercase tracking-wider border transition active:scale-95">Moyen</button>
+          <button type="button" data-readiness="tired" class="readiness-btn min-h-[42px] py-2 px-2 text-xs font-bold uppercase tracking-wider border transition active:scale-95">Fatigué</button>
+        </div>
+        <div id="readiness-alert" class="hidden border border-[#FF4D2D]/50 bg-[#FF4D2D]/10 px-3 py-2 text-xs text-orange-200 font-semibold">
+          [ALERTE STAMINA] Mode récupération actif : <strong>−1 série par exercice</strong> et <strong>2 RIR</strong> pour protéger tes articulations.
+        </div>
+      </div>
+
+      <!-- DONJONS / QUÊTES PRINCIPALES -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00E5FF]">[ Donjons / Quêtes Principales ]</h2>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">+100 XP / quête</span>
+        </div>
+        <div id="session-cards" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ===================== ONGLET 2 : QUÊTE ===================== -->
+    <section id="view-workout" class="hidden space-y-4">
+      <div class="hud-panel p-4 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p id="active-session-day" class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00E5FF]">Lundi</p>
+            <h2 id="active-session-title" class="text-lg font-bold uppercase tracking-wide text-white leading-tight">Séance 1</h2>
+            <p id="active-session-sub" class="text-xs text-slate-400 mt-0.5">Bas du corps &amp; Explosivité</p>
+          </div>
+          <button type="button" id="btn-change-session" class="min-h-[40px] px-3 hud-btn-sub text-xs font-bold uppercase tracking-wider text-[#00E5FF] active:scale-95 transition shrink-0">Changer</button>
+        </div>
+
+        <div id="workout-readiness-banner" class="hidden border border-[#FF4D2D]/45 bg-[#FF4D2D]/10 px-3 py-2 text-[11px] text-orange-200 font-semibold">
+          [STAMINA BASSE] 1 série retirée automatiquement — <strong>2 RIR</strong> pour préserver tes articulations.
+        </div>
+
+        <div id="prematch-safety-banner" class="hidden border border-[#FF4D2D]/60 bg-[#FF4D2D]/12 p-3 space-y-2.5">
+          <p class="text-xs text-orange-100 leading-relaxed font-semibold">
+            [ALERTE MATCH] Un match approche (vendredi/samedi). Lancer du bas du corps lourd aujourd’hui risque de couper tes jambes.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-switch-s3" class="min-h-[38px] px-3 bg-[#FF4D2D] text-white text-[11px] font-bold uppercase tracking-wider active:scale-95 transition">Passer à Séance 3</button>
+            <button type="button" id="btn-switch-s4" class="min-h-[38px] px-3 hud-btn-sub text-[#E6F4FF] text-[11px] font-bold uppercase tracking-wider active:scale-95 transition">Passer à Séance 4</button>
+            <button type="button" id="btn-dismiss-prematch" class="min-h-[38px] px-3 border border-[#FF4D2D]/50 text-orange-200 text-[11px] font-bold uppercase tracking-wider active:scale-95 transition">Continuer quand même</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Raccourcis Chrono HUD -->
+      <div class="hud-panel p-3 flex items-center justify-between gap-2">
+        <span class="text-[11px] font-bold uppercase tracking-[0.15em] text-[#00E5FF] pl-1">Chrono Repos</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-timer="60" class="timer-preset min-h-[38px] px-3 hud-btn-sub text-xs font-bold text-white hover:border-[#00E5FF] active:scale-95 transition tabular-nums">60s</button>
+          <button type="button" data-timer="90" class="timer-preset min-h-[38px] px-3 hud-btn-sub text-xs font-bold text-white hover:border-[#00E5FF] active:scale-95 transition tabular-nums">90s</button>
+          <button type="button" data-timer="120" class="timer-preset min-h-[38px] px-3 hud-btn-sub text-xs font-bold text-white hover:border-[#00E5FF] active:scale-95 transition tabular-nums">120s</button>
+        </div>
+      </div>
+
+      <!-- Liste des exercices HUD -->
+      <div id="workout-exercises" class="space-y-3"></div>
+
+      <!-- Bouton Terminer la quête -->
+      <button type="button" id="btn-finish-workout" class="w-full min-h-[52px] py-3.5 hud-btn-primary text-sm font-bold uppercase tracking-[0.18em] active:scale-[0.99] transition">
+        Terminer la quête
+      </button>
+    </section>
+
+    <!-- ===================== ONGLET 3 : STATS ===================== -->
+    <section id="view-progress" class="hidden space-y-4">
+      <!-- 1RM Estimés (Epley) -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00E5FF]">[ Records 1RM Estimés ]</h2>
+          <span class="text-[10px] font-semibold uppercase text-slate-400">Formule Epley</span>
+        </div>
+        <div id="e1rm-cards" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Graphique SVG Néon -->
+      <div class="hud-panel p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-white">Évolution des charges</h2>
+          <select id="chart-exercise-select" class="bg-[#06090F] border border-[#00E5FF]/35 px-2.5 py-1.5 text-xs font-semibold text-[#00E5FF] focus:outline-none focus:border-[#00E5FF]"></select>
+        </div>
+        <div id="progress-chart" class="w-full h-44 bg-[#06090F]/80 border border-[#00E5FF]/20 flex items-center justify-center p-2"></div>
+      </div>
+
+      <!-- RÉCUPÉRATION & SOMMEIL -->
+      <div class="hud-panel p-4 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-white">Récupération &amp; Sommeil</h2>
+            <p class="text-[11px] text-slate-400">+15 XP par nuit enregistrée</p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Moy. 7 nuits</p>
+            <p id="sleep-avg-display" class="text-lg font-bold text-[#00E5FF] hud-glow-text tabular-nums leading-tight">—</p>
+          </div>
+        </div>
+
+        <!-- Heures de sommeil +/- -->
+        <div class="flex items-center justify-between bg-[#06090F] border border-[#00E5FF]/25 p-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300 pl-2">Sommeil</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-sleep-minus" class="w-10 h-10 bg-[#0C1320] border border-[#00E5FF]/30 text-[#00E5FF] font-bold text-lg active:scale-90 transition">−</button>
+            <input id="input-sleep-hours" type="number" step="0.5" min="0" max="16" value="7.5" class="w-12 text-center bg-transparent text-base font-bold text-white tabular-nums focus:outline-none" />
+            <span class="text-xs text-[#00E5FF] -ml-1 font-bold">h</span>
+            <button type="button" id="btn-sleep-plus" class="w-10 h-10 bg-[#0C1320] border border-[#00E5FF]/30 text-[#00E5FF] font-bold text-lg active:scale-90 transition">+</button>
+          </div>
+        </div>
+
+        <!-- Score de fraîcheur 1 à 5 -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5">
+            <span class="uppercase font-bold tracking-wider">Fraîcheur</span>
+            <span id="sleep-score-label" class="font-bold text-[#FFB800]">4 / 5 · Bien</span>
+          </div>
+          <div id="sleep-score-buttons" class="grid grid-cols-5 gap-1.5">
+            <button type="button" data-sleep-score="1" class="sleep-score-btn min-h-[42px] border text-xs font-bold flex flex-col items-center justify-center active:scale-95 transition"><span>1</span><span class="text-[9px] opacity-80">Bas</span></button>
+            <button type="button" data-sleep-score="2" class="sleep-score-btn min-h-[42px] border text-xs font-bold flex flex-col items-center justify-center active:scale-95 transition"><span>2</span><span class="text-[9px] opacity-80">Lourd</span></button>
+            <button type="button" data-sleep-score="3" class="sleep-score-btn min-h-[42px] border text-xs font-bold flex flex-col items-center justify-center active:scale-95 transition"><span>3</span><span class="text-[9px] opacity-80">Moyen</span></button>
+            <button type="button" data-sleep-score="4" class="sleep-score-btn min-h-[42px] border text-xs font-bold flex flex-col items-center justify-center active:scale-95 transition"><span>4</span><span class="text-[9px] opacity-80">Bien</span></button>
+            <button type="button" data-sleep-score="5" class="sleep-score-btn min-h-[42px] border text-xs font-bold flex flex-col items-center justify-center active:scale-95 transition"><span>5</span><span class="text-[9px] opacity-80">Max</span></button>
+          </div>
+        </div>
+
+        <!-- Contexte -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-sleep-context="Jour de match" class="sleep-context-btn min-h-[38px] px-2 border text-[11px] font-bold uppercase tracking-wider active:scale-95 transition">Match</button>
+          <button type="button" data-sleep-context="Entraînement" class="sleep-context-btn min-h-[38px] px-2 border text-[11px] font-bold uppercase tracking-wider active:scale-95 transition">Entraîn.</button>
+          <button type="button" data-sleep-context="Repos" class="sleep-context-btn min-h-[38px] px-2 border text-[11px] font-bold uppercase tracking-wider active:scale-95 transition">Repos</button>
+        </div>
+
+        <button type="button" id="btn-save-sleep" class="w-full min-h-[44px] py-2.5 hud-btn-primary text-xs font-bold uppercase tracking-[0.16em] active:scale-95 transition">
+          Enregistrer la nuit (+15 XP)
+        </button>
+
+        <div id="sleep-bars" class="pt-1 space-y-2"></div>
+      </div>
+
+      <!-- POIDS & ISOMÉTRIE -->
+      <div class="hud-panel p-4 space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-[0.16em] text-white">Poids &amp; Isométrie</h2>
+        <div class="grid grid-cols-3 gap-2">
+          <label class="space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Poids (kg)</span>
+            <input id="input-bodyweight" type="number" step="0.1" placeholder="78.5" class="w-full min-h-[42px] bg-[#06090F] border border-[#00E5FF]/25 px-2.5 py-2 text-sm text-white tabular-nums focus:outline-none focus:border-[#00E5FF]" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Spanish (s)</span>
+            <input id="input-spanish" type="number" step="1" placeholder="45" class="w-full min-h-[42px] bg-[#06090F] border border-[#00E5FF]/25 px-2.5 py-2 text-sm text-white tabular-nums focus:outline-none focus:border-[#00E5FF]" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">RKC (s)</span>
+            <input id="input-rkc" type="number" step="1" placeholder="30" class="w-full min-h-[42px] bg-[#06090F] border border-[#00E5FF]/25 px-2.5 py-2 text-sm text-white tabular-nums focus:outline-none focus:border-[#00E5FF]" />
+          </label>
+        </div>
+        <button type="button" id="btn-save-metrics" class="w-full min-h-[42px] py-2 hud-btn-sub text-xs font-bold uppercase tracking-wider text-[#00E5FF] hover:border-[#00E5FF] active:scale-95 transition">
+          Enregistrer la mesure
+        </button>
+        <div id="metrics-list" class="space-y-1.5 max-h-40 overflow-y-auto pt-1"></div>
+      </div>
+
+      <!-- HISTORIQUE DES QUÊTES ACCOMPLIES -->
+      <div class="space-y-2.5">
+        <h2 class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#00E5FF] px-0.5">[ Historique des Quêtes ]</h2>
+        <div id="history-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MINUTEUR DE REPOS FLOTTANT STYLE CHRONO HUD -->
+  <div id="floating-timer" class="fixed inset-x-0 z-30 timer-pill-offset px-4 hidden pointer-events-none">
+    <div class="max-w-lg mx-auto pointer-events-auto hud-panel border-[#00E5FF]/70 px-3 py-2 flex items-center justify-between gap-2 shadow-[0_0_24px_rgba(0,229,255,0.22)]">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 bg-[#00E5FF]/15 border border-[#00E5FF]/50 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-[#00E5FF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-[#00E5FF]">Chrono Repos</p>
+          <p id="timer-display" class="text-lg font-bold text-white hud-glow-text tabular-nums leading-none">01:30</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="btn-timer-toggle" class="min-h-[38px] px-3 bg-[#00E5FF] text-[#041019] text-xs font-bold uppercase tracking-wider active:scale-95 transition">Pause</button>
+        <button type="button" id="btn-timer-close" aria-label="Fermer le chrono" class="min-w-[38px] min-h-[38px] hud-btn-sub text-slate-300 flex items-center justify-center active:scale-95 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRE DE NAVIGATION INFÉRIEURE FIXE (VERRE DÉPOLI) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#06090F]/85 backdrop-blur-xl border-t border-[#00E5FF]/25 bottom-nav-safe">
+    <div class="max-w-lg mx-auto grid grid-cols-3 gap-2 px-3 pt-2">
+      <button type="button" data-tab="home" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 transition active:scale-95">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L3 7v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V7l-9-5z"/></svg>
+        <span class="text-[11px] font-bold uppercase tracking-widest mt-0.5">Statut</span>
+      </button>
+      <button type="button" data-tab="workout" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 transition active:scale-95">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M4 9v6"/><path d="M20 9v6"/><path d="M2 10.5v3"/><path d="M22 10.5v3"/></svg>
+        <span class="text-[11px] font-bold uppercase tracking-widest mt-0.5">Quête</span>
+      </button>
+      <button type="button" data-tab="progress" class="nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 transition active:scale-95">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="text-[11px] font-bold uppercase tracking-widest mt-0.5">Stats</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODALE PROFIL / EXPORT & IMPORT JSON -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm hud-panel p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00E5FF]">[ SYSTÈME ]</p>
+          <h3 class="text-lg font-bold uppercase text-white">Profil &amp; Sauvegarde</h3>
+        </div>
+        <button type="button" id="btn-close-profile" class="min-w-[40px] min-h-[40px] flex items-center justify-center hud-btn-sub text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="bg-[#06090F] border border-[#00E5FF]/25 p-3 text-xs space-y-1">
+        <p class="text-slate-400">Stockage : <span class="font-bold text-[#00E5FF]">LocalStorage actif</span></p>
+        <p class="text-slate-400">Quêtes accomplies : <span id="modal-workout-count" class="font-bold text-white tabular-nums">0</span></p>
+        <p class="text-slate-400">Mesures poids/iso : <span id="modal-metric-count" class="font-bold text-white tabular-nums">0</span></p>
+        <p class="text-slate-400">Nuits enregistrées : <span id="modal-sleep-count" class="font-bold text-white tabular-nums">0</span></p>
+        <p class="text-slate-400">XP Totale : <span id="modal-xp-total" class="font-bold text-[#FFB800] tabular-nums">0 XP</span></p>
+      </div>
+
+      <div class="bg-[#06090F] border border-[#00E5FF]/20 p-3 text-[11px] text-slate-300 leading-relaxed">
+        <p class="font-bold uppercase tracking-wider text-[#00E5FF] mb-1">Installation iPhone (Safari)</p>
+        <p>Héberge ce fichier renommé <span class="text-white font-bold">index.html</span> sur GitHub Pages, ouvre le lien dans Safari, appuie sur <span class="text-white font-bold">Partager</span> puis <span class="text-white font-bold">Sur l’écran d’accueil</span>.</p>
+      </div>
+
+      <div class="space-y-2">
+        <button type="button" id="btn-export-json" class="w-full min-h-[44px] py-2.5 hud-btn-primary text-xs font-bold uppercase tracking-widest active:scale-95 transition">
+          Exporter mes données (JSON)
+        </button>
+        <label class="w-full min-h-[44px] py-2.5 hud-btn-sub text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center cursor-pointer hover:border-[#00E5FF] active:scale-95 transition">
+          <span>Importer un fichier (JSON)</span>
+          <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+        </label>
+        <button type="button" id="btn-reset-data" class="w-full min-h-[42px] py-2 bg-[#FF4D2D]/10 border border-[#FF4D2D]/40 text-[#FF4D2D] text-xs font-bold uppercase tracking-wider active:scale-95 transition">
+          Réinitialiser le système
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION SYSTÈME (TOAST) -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 bg-[#0C1320] border border-[#00E5FF] text-xs font-bold uppercase tracking-wider text-[#00E5FF] shadow-[0_0_24px_rgba(0,229,255,0.35)] max-w-[92vw] text-center"></div>
+
+  <!-- MODALE GUIDE D'EXÉCUTION & ANIMATION SVG -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/85 backdrop-blur-sm p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="w-full max-w-md hud-panel p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center flex-wrap gap-1.5 mb-1">
+            <span id="guide-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-[#00E5FF]/15 border border-[#00E5FF]/40 text-[#00E5FF]"></span>
+            <span id="guide-tempo" class="text-[10px] font-semibold uppercase px-2 py-0.5 bg-[#06090F] border border-[#00E5FF]/20 text-slate-300"></span>
+          </div>
+          <h3 id="guide-title" class="text-lg font-bold uppercase text-white leading-tight"></h3>
+        </div>
+        <button type="button" id="btn-close-guide-x" aria-label="Fermer" class="min-w-[38px] min-h-[38px] flex items-center justify-center hud-btn-sub text-slate-300 hover:text-white active:scale-95 transition shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Canvas SVG Animé -->
+      <div id="guide-svg-box" class="w-full aspect-[16/10] bg-[#06090F] border border-[#00E5FF]/25 flex items-center justify-center overflow-hidden p-2"></div>
+
+      <!-- 3 Points clés techniques -->
+      <div class="space-y-2">
+        <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#00E5FF]">Repères techniques</p>
+        <ul id="guide-cues" class="space-y-1.5 text-xs text-slate-200 leading-relaxed"></ul>
+      </div>
+
+      <!-- Erreur à éviter -->
+      <div class="bg-[#FF4D2D]/10 border border-[#FF4D2D]/35 px-3 py-2 text-xs text-orange-100 leading-relaxed">
+        <strong class="text-[#FF4D2D] uppercase tracking-wider">Erreur à éviter :</strong> <span id="guide-mistake"></span>
+      </div>
+
+      <button type="button" id="btn-close-guide" class="w-full min-h-[44px] py-2.5 hud-btn-primary text-xs font-bold uppercase tracking-[0.18em] active:scale-95 transition">
+        Fermer
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'track_and_jump_v3';
+
+      // ============================================================
+      // 1. PROFILS DE SURCHARGE PROGRESSIVE ADAPTATIVE
+      // ============================================================
+      const PROGRESSION_PROFILES = {
+        lower_heavy: { key: 'lower_heavy', stepKg: 2.5, mode: 'weight_at_max', badge: '+2,5 kg' },
+        upper_compound: { key: 'upper_compound', stepKg: 2.0, mode: 'weight_at_max', badge: '+2 kg' },
+        unilateral: { key: 'unilateral', stepKg: 1.0, mode: 'reps_then_weight', badge: '+1 rep → +1 kg' },
+        isolation: { key: 'isolation', stepKg: 1.0, mode: 'reps_then_weight', badge: '+1 rep → +1 kg' },
+        isometric: { key: 'isometric', stepSec: 5, mode: 'time', badge: '+5 sec' },
+        explosive: { key: 'explosive', mode: 'explosive', badge: 'Explosif' }
+      };
+
+      // ============================================================
+      // 2. DONJONS / QUÊTES PRINCIPALES (4 SÉANCES)
+      // ============================================================
+      const SESSIONS = [
+        {
+          id: 's1',
+          code: 'DONJON 01',
+          day: 'Lundi',
+          title: 'Séance 1 — Bas du corps & Explosivité',
+          subtitle: 'Détente, force unilatérale & isométrie genoux',
+          duration: '1h15',
+          warmup: 'Mobilité hanches (90/90) & chevilles au mur (10 min)',
+          exercises: [
+            { id: 'spanish_squat', name: 'Spanish Squat (iso)', profile: 'isometric', sets: 3, minReps: 30, maxReps: 45, defaultWeight: 0, unit: 's', step: 2.5 },
+            { id: 'box_jumps', name: 'Box Jumps', profile: 'explosive', sets: 4, minReps: 4, maxReps: 4, defaultWeight: 0, unit: 'reps', step: 2.5 },
+            { id: 'trap_bar_squat', name: 'Trap Bar / Back Squat', profile: 'lower_heavy', sets: 4, minReps: 6, maxReps: 6, defaultWeight: 80, unit: 'reps', step: 2.5 },
+            { id: 'fentes_bulgares', name: 'Fentes Bulgares', profile: 'unilateral', sets: 3, minReps: 8, maxReps: 10, defaultWeight: 20, unit: 'reps', step: 1 },
+            { id: 'leg_curl', name: 'Leg Curl', profile: 'isolation', sets: 3, minReps: 10, maxReps: 12, defaultWeight: 45, unit: 'reps', step: 1 },
+            { id: 'mollets_debout', name: 'Mollets debout', profile: 'isolation', sets: 3, minReps: 12, maxReps: 15, defaultWeight: 40, unit: 'reps', step: 1 },
+            { id: 'planche_rkc', name: 'Planche RKC (iso)', profile: 'isometric', sets: 3, minReps: 30, maxReps: 45, defaultWeight: 0, unit: 's', step: 2.5 }
+          ]
+        },
+        {
+          id: 's2',
+          code: 'DONJON 02',
+          day: 'Mardi',
+          title: 'Séance 2 — Pecs, Épaules & Triceps',
+          subtitle: 'Masse pectorale, puissance de poussée & bras',
+          duration: '1h',
+          warmup: 'Mobilité épaules avec élastique / bâton (10 min)',
+          exercises: [
+            { id: 'medecine_ball', name: 'Med Ball / Pompes claquées', profile: 'explosive', sets: 3, minReps: 5, maxReps: 5, defaultWeight: 6, unit: 'reps', step: 1 },
+            { id: 'dev_couche_halt', name: 'Développé couché haltères', profile: 'upper_compound', sets: 4, minReps: 8, maxReps: 8, defaultWeight: 28, unit: 'reps', step: 2 },
+            { id: 'dev_incline_halt', name: 'Développé incliné 30°', profile: 'upper_compound', sets: 3, minReps: 8, maxReps: 10, defaultWeight: 22, unit: 'reps', step: 2 },
+            { id: 'dev_militaire', name: 'Développé militaire', profile: 'upper_compound', sets: 3, minReps: 8, maxReps: 8, defaultWeight: 18, unit: 'reps', step: 2 },
+            { id: 'ecartes', name: 'Écartés haltères', profile: 'isolation', sets: 3, minReps: 12, maxReps: 12, defaultWeight: 12, unit: 'reps', step: 1 },
+            { id: 'dips_lestes', name: 'Dips lestés', profile: 'upper_compound', sets: 3, minReps: 8, maxReps: 10, defaultWeight: 15, unit: 'reps', step: 2 },
+            { id: 'ext_poulie_corde', name: 'Extensions triceps corde', profile: 'isolation', sets: 3, minReps: 12, maxReps: 12, defaultWeight: 25, unit: 'reps', step: 1, note: 'Tempo 2-0-1' },
+            { id: 'pallof_press', name: 'Pallof Press (iso)', profile: 'isometric', sets: 3, minReps: 15, maxReps: 25, defaultWeight: 15, unit: 's', step: 2.5 }
+          ]
+        },
+        {
+          id: 's3',
+          code: 'DONJON 03',
+          day: 'Jeudi',
+          title: 'Séance 3 — Dos, Biceps & Avant-bras',
+          subtitle: 'Largeur, épaisseur du dos & poigne d’acier',
+          duration: '1h',
+          warmup: 'Mobilité épaules & ouverture thoracique (10 min)',
+          exercises: [
+            { id: 'tractions_lestees', name: 'Tractions lestées', profile: 'upper_compound', sets: 4, minReps: 6, maxReps: 8, defaultWeight: 10, unit: 'reps', step: 2 },
+            { id: 'rowing_halt', name: 'Rowing haltère 1 bras', profile: 'upper_compound', sets: 3, minReps: 8, maxReps: 8, defaultWeight: 28, unit: 'reps', step: 2 },
+            { id: 'tirage_horiz', name: 'Tirage horizontal poulie', profile: 'upper_compound', sets: 3, minReps: 10, maxReps: 10, defaultWeight: 55, unit: 'reps', step: 2 },
+            { id: 'face_pulls', name: 'Face Pulls', profile: 'isolation', sets: 3, minReps: 15, maxReps: 15, defaultWeight: 20, unit: 'reps', step: 1 },
+            { id: 'curl_incline', name: 'Curl haltères incliné', profile: 'isolation', sets: 3, minReps: 10, maxReps: 12, defaultWeight: 12, unit: 'reps', step: 1 },
+            { id: 'curl_marteau', name: 'Curl marteau', profile: 'isolation', sets: 3, minReps: 10, maxReps: 12, defaultWeight: 14, unit: 'reps', step: 1 },
+            { id: 'farmers_walk', name: "Farmer's Walk (mètres)", profile: 'unilateral', sets: 3, minReps: 25, maxReps: 25, defaultWeight: 32, unit: 'm', step: 1 }
+          ]
+        },
+        {
+          id: 's4',
+          code: 'DONJON 04',
+          day: 'Samedi matin',
+          title: 'Séance 4 — Rappel & Mobilité',
+          subtitle: 'Activation, rappel bras/pecs & explosivité',
+          duration: '45m-1h',
+          warmup: 'Mobilité dynamique & activation articulaire (15 min)',
+          exercises: [
+            { id: 'landmine_press', name: 'Landmine Press', profile: 'unilateral', sets: 3, minReps: 8, maxReps: 10, defaultWeight: 20, unit: 'reps', step: 1 },
+            { id: 'pompes_explo', name: 'Pompes lestées / explosives', profile: 'explosive', sets: 3, minReps: 12, maxReps: 12, defaultWeight: 0, unit: 'reps', step: 2 },
+            { id: 'superset_bras', name: 'Superset Curl marteau + Ext. triceps', profile: 'isolation', sets: 3, minReps: 12, maxReps: 12, defaultWeight: 12, unit: 'reps', step: 1 },
+            { id: 'kb_swings', name: 'Kettlebell Swings', profile: 'explosive', sets: 3, minReps: 12, maxReps: 12, defaultWeight: 20, unit: 'reps', step: 2 }
+          ]
+        }
+      ];
+
+      const WEEK_DAYS = [
+        { label: 'Lun', jsDay: 1, tag: 'S1', sessionId: 's1', type: 'gym' },
+        { label: 'Mar', jsDay: 2, tag: 'S2+B', sessionId: 's2', type: 'both' },
+        { label: 'Mer', jsDay: 3, tag: 'Bask', sessionId: null, type: 'basket' },
+        { label: 'Jeu', jsDay: 4, tag: 'S3+B', sessionId: 's3', type: 'both' },
+        { label: 'Ven', jsDay: 5, tag: 'M1', sessionId: null, type: 'match' },
+        { label: 'Sam', jsDay: 6, tag: 'S4+M2', sessionId: 's4', type: 'both' },
+        { label: 'Dim', jsDay: 0, tag: 'Off', sessionId: null, type: 'rest' }
+      ];
+
+      const KEY_LIFTS = [
+        { id: 'trap_bar_squat', label: 'Squat / Trap Bar' },
+        { id: 'dev_couche_halt', label: 'Dév. couché halt.' },
+        { id: 'dips_lestes', label: 'Dips lestés' },
+        { id: 'tractions_lestees', label: 'Tractions lestées' },
+        { id: 'dev_militaire', label: 'Dév. militaire' }
+      ];
+
+      // ============================================================
+      // 3. ÉTAT & STOCKAGE LOCAL
+      // ============================================================
+      let state = loadState();
+      let selectedSessionId = state.lastSessionId || 's1';
+      let readiness = state.readiness || 'fresh';
+      let draftSets = {};
+      let prematchDismissed = false;
+      let selectedSleepScore = 4;
+      let selectedSleepContext = 'Entraînement';
+      let timerTotal = 90;
+      let timerLeft = 90;
+      let timerInterval = null;
+      let timerRunning = false;
+
+      const SLEEP_SCORE_LABELS = {
+        1: '1 / 5 · Épuisé',
+        2: '2 / 5 · Lourd',
+        3: '3 / 5 · Moyen',
+        4: '4 / 5 · Bien',
+        5: '5 / 5 · Frais'
+      };
+
+      function isPreMatchDay() {
+        const day = new Date().getDay();
+        return day === 4 || day === 5 || day === 6; // Jeudi, Vendredi, Samedi
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              workouts: Array.isArray(p.workouts) ? p.workouts : [],
+              metrics: Array.isArray(p.metrics) ? p.metrics : [],
+              sleepLogs: Array.isArray(p.sleepLogs) ? p.sleepLogs : [],
+              readiness: p.readiness || 'fresh',
+              lastSessionId: p.lastSessionId || 's1'
+            };
+          }
+        } catch (_) {}
+        return { workouts: [], metrics: [], sleepLogs: [], readiness: 'fresh', lastSessionId: 's1' };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2900);
+      }
+
+      function playBeep() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(920, ctx.currentTime);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.32);
+        } catch (_) {}
+      }
+
+      // ============================================================
+      // 4. SYSTÈME RPG : RANG, NIVEAU, XP & 4 STATS
+      // ============================================================
+      function computePlayerRPG() {
+        const wCount = state.workouts.length;
+        let doneSets = 0;
+        let prCount = 0;
+        let forcePts = 0;
+        let exploPts = 0;
+        let isoPts = 0;
+
+        state.workouts.forEach(w => {
+          if (w.newPR) prCount += 1;
+          (w.exercises || []).forEach(ex => {
+            const count = (ex.sets || []).filter(s => s.done).length;
+            doneSets += count;
+            if (['trap_bar_squat', 'dev_couche_halt', 'dips_lestes', 'tractions_lestees', 'dev_militaire', 'rowing_halt', 'tirage_horiz'].includes(ex.id)) {
+              forcePts += count;
+            }
+            if (['box_jumps', 'medecine_ball', 'pompes_explo', 'kb_swings', 'landmine_press'].includes(ex.id)) {
+              exploPts += count;
+            }
+            if (['spanish_squat', 'planche_rkc', 'pallof_press'].includes(ex.id)) {
+              isoPts += count;
+            }
+          });
+        });
+
+        const sleepCount = (state.sleepLogs || []).length;
+        const totalXP = (wCount * 100) + (doneSets * 20) + (prCount * 30) + (sleepCount * 15);
+        const level = Math.floor(totalXP / 200) + 1;
+        const xpInLevel = totalXP % 200;
+
+        let rank = 'E';
+        if (wCount >= 32) rank = 'S';
+        else if (wCount >= 20) rank = 'A';
+        else if (wCount >= 12) rank = 'B';
+        else if (wCount >= 6) rank = 'C';
+        else if (wCount >= 2) rank = 'D';
+
+        const recentSleep = (state.sleepLogs || []).slice(-7);
+        const avgSleep = recentSleep.length
+          ? recentSleep.reduce((a, b) => a + (Number(b.hours) || 0), 0) / recentSleep.length
+          : 0;
+        const recupScore = recentSleep.length ? Math.min(100, Math.round((avgSleep / 8.5) * 100)) : 20;
+
+        return {
+          rank,
+          level,
+          totalXP,
+          xpInLevel,
+          xpNext: 200,
+          stats: [
+            { label: 'FORCE', val: Math.min(100, 15 + forcePts * 3), display: Math.round(15 + forcePts * 1.5), gold: false },
+            { label: 'EXPLOSIVITÉ', val: Math.min(100, 15 + exploPts * 5), display: Math.round(15 + exploPts * 2), gold: false },
+            { label: 'RÉSISTANCE / ISO', val: Math.min(100, 15 + isoPts * 6 + state.metrics.length * 4), display: Math.round(15 + isoPts * 2.5 + state.metrics.length), gold: false },
+            { label: 'RÉCUPÉRATION', val: recupScore, display: recentSleep.length ? `${avgSleep.toFixed(1)}h` : '—', gold: recupScore >= 85 }
+          ]
+        };
+      }
+
+      // ============================================================
+      // 5. SURCHARGE PROGRESSIVE ADAPTATIVE
+      // ============================================================
+      function getLastPerformance(exId) {
+        for (let i = state.workouts.length - 1; i >= 0; i--) {
+          const w = state.workouts[i];
+          const found = (w.exercises || []).find(e => e.id === exId);
+          if (found && Array.isArray(found.sets) && found.sets.length) return found;
+        }
+        return null;
+      }
+
+      function getRecommendation(ex) {
+        const profile = PROGRESSION_PROFILES[ex.profile] || PROGRESSION_PROFILES.upper_compound;
+        const last = getLastPerformance(ex.id);
+        const rangeText = ex.minReps === ex.maxReps ? `${ex.maxReps}` : `${ex.minReps}-${ex.maxReps}`;
+
+        if (!last) {
+          if (profile.mode === 'explosive') {
+            return {
+              profile,
+              lastText: '1ère exécution',
+              recText: `Vitesse / hauteur max — ${ex.sets} × ${rangeText} ${ex.unit}`,
+              nextWeight: ex.defaultWeight,
+              nextReps: ex.minReps
+            };
+          }
+          return {
+            profile,
+            lastText: '1ère exécution',
+            recText: `Objectif : ${ex.sets} × ${ex.minReps} ${ex.unit} à ${ex.defaultWeight} kg`,
+            nextWeight: ex.defaultWeight,
+            nextReps: ex.minReps
+          };
+        }
+
+        const sets = last.sets.filter(s => s.done !== false);
+        const refSets = sets.length ? sets : last.sets;
+        const lastWeight = Math.max(...refSets.map(s => Number(s.weight) || 0));
+        const minRepsDone = Math.min(...refSets.map(s => Number(s.reps) || ex.minReps));
+
+        if (profile.mode === 'explosive') {
+          return {
+            profile,
+            lastText: `Dernière : ${lastWeight} kg × ${minRepsDone} ${ex.unit}`,
+            recText: 'Maintien charge · Vitesse / hauteur max',
+            nextWeight: lastWeight,
+            nextReps: ex.minReps
+          };
+        }
+
+        if (profile.mode === 'time') {
+          const nextSec = minRepsDone + profile.stepSec;
+          return {
+            profile,
+            lastText: `Dernière : ${minRepsDone} s`,
+            recText: `Maintien cible : ${nextSec} s (+${profile.stepSec} sec)`,
+            nextWeight: lastWeight,
+            nextReps: nextSec
+          };
+        }
+
+        if (minRepsDone >= ex.maxReps) {
+          const nextWeight = +(lastWeight + profile.stepKg).toFixed(1);
+          return {
+            profile,
+            lastText: `Dernière : ${lastWeight} kg × ${minRepsDone} ${ex.unit}`,
+            recText: `Palier validé → +${profile.stepKg} kg (${nextWeight} kg × ${ex.minReps} ${ex.unit})`,
+            nextWeight,
+            nextReps: ex.minReps
+          };
+        }
+
+        const nextReps = minRepsDone + 1;
+        return {
+          profile,
+          lastText: `Dernière : ${lastWeight} kg × ${minRepsDone} ${ex.unit}`,
+          recText: `Double progression : +1 rep (${lastWeight} kg × ${nextReps} ${ex.unit})`,
+          nextWeight: lastWeight,
+          nextReps
+        };
+      }
+
+      function initDraftForSession(sessionId) {
+        const session = SESSIONS.find(s => s.id === sessionId) || SESSIONS[0];
+        draftSets = {};
+        session.exercises.forEach(ex => {
+          const count = Math.max(1, ex.sets - (readiness === 'tired' ? 1 : 0));
+          const rec = getRecommendation(ex);
+          draftSets[ex.id] = Array.from({ length: count }, () => ({
+            weight: rec.nextWeight,
+            reps: rec.nextReps,
+            done: false
+          }));
+        });
+      }
+
+      // ============================================================
+      // 6. RENDU STATUT (ACCUEIL)
+      // ============================================================
+      function renderStatus() {
+        const rpg = computePlayerRPG();
+        document.getElementById('header-rank-pill').textContent = `RANG ${rpg.rank}`;
+        document.getElementById('status-rank-badge').textContent = rpg.rank;
+        document.getElementById('status-level').textContent = String(rpg.level);
+        document.getElementById('status-xp-current').textContent = String(rpg.xpInLevel);
+        document.getElementById('status-xp-next').textContent = String(rpg.xpNext);
+        const pct = Math.min(100, Math.round((rpg.xpInLevel / rpg.xpNext) * 100));
+        document.getElementById('status-xp-bar').style.width = `${pct}%`;
+
+        document.getElementById('status-stats-grid').innerHTML = rpg.stats.map(st => `
+          <div class="bg-[#06090F]/80 border border-[#00E5FF]/20 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
+              <span class="text-slate-300 truncate">${st.label}</span>
+              <span class="${st.gold ? 'text-[#FFB800]' : 'text-[#00E5FF]'} tabular-nums">${st.display}</span>
+            </div>
+            <div class="w-full h-1.5 hud-bar-track">
+              <div class="h-full ${st.gold ? 'hud-bar-fill-gold' : 'hud-bar-fill'}" style="width: ${st.val}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderWeekStrip() {
+        const container = document.getElementById('week-strip');
+        if (!container) return;
+        const today = new Date().getDay();
+        container.innerHTML = WEEK_DAYS.map(d => {
+          const isToday = d.jsDay === today;
+          const cls = isToday
+            ? 'border-[#00E5FF] bg-[#00E5FF]/15 text-white shadow-[0_0_10px_rgba(0,229,255,0.28)]'
+            : 'border-[#00E5FF]/20 bg-[#06090F] text-slate-400';
+          const tagCls = d.type === 'match'
+            ? 'text-[#FFB800]'
+            : (d.type === 'rest' ? 'text-slate-500' : 'text-[#00E5FF]');
+          return `
+            <button type="button" data-day-session="${d.sessionId || ''}" class="min-h-[50px] flex flex-col items-center justify-center py-1.5 px-0.5 border ${cls} active:scale-95 transition">
+              <span class="text-[10px] font-bold uppercase">${d.label}</span>
+              <span class="text-[9px] font-bold mt-0.5 ${tagCls}">${d.tag}</span>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sid = btn.getAttribute('data-day-session');
+            if (sid) {
+              selectedSessionId = sid;
+              state.lastSessionId = sid;
+              prematchDismissed = false;
+              saveState();
+              initDraftForSession(sid);
+              switchTab('workout');
+            }
+          });
+        });
+      }
+
+      function renderReadiness() {
+        const pctMap = { fresh: '100%', medium: '75%', tired: '50%' };
+        document.getElementById('stamina-tag').textContent = pctMap[readiness] || '100%';
+        document.querySelectorAll('.readiness-btn').forEach(btn => {
+          const val = btn.getAttribute('data-readiness');
+          const active = val === readiness;
+          let style = 'bg-[#06090F] border-[#00E5FF]/20 text-slate-400';
+          if (active) {
+            style = val === 'tired'
+              ? 'bg-[#FF4D2D]/20 border-[#FF4D2D] text-[#FF4D2D]'
+              : 'bg-[#00E5FF]/20 border-[#00E5FF] text-[#00E5FF] shadow-[0_0_10px_rgba(0,229,255,0.2)]';
+          }
+          btn.className = `readiness-btn min-h-[42px] py-2 px-2 text-xs font-bold uppercase tracking-wider border transition active:scale-95 ${style}`;
+        });
+        document.getElementById('readiness-alert').classList.toggle('hidden', readiness !== 'tired');
+      }
+
+      function renderSessionCards() {
+        const container = document.getElementById('session-cards');
+        if (!container) return;
+        const nearMatch = isPreMatchDay();
+        container.innerHTML = SESSIONS.map(s => {
+          const isSelected = s.id === selectedSessionId;
+          const showAlert = nearMatch && s.id === 's1';
+          const panelClass = showAlert
+            ? 'hud-panel hud-panel-alert'
+            : (isSelected ? 'hud-panel border-[#00E5FF]' : 'hud-panel');
+          return `
+            <button type="button" data-session-id="${s.id}" class="w-full text-left ${panelClass} p-4 active:scale-[0.99] transition space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#00E5FF]">${s.code} · ${s.day}</span>
+                  ${showAlert ? '<span class="text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 bg-[#FF4D2D]/20 border border-[#FF4D2D]/60 text-[#FF4D2D] shrink-0">Alerte match</span>' : ''}
+                </div>
+                <span class="text-[11px] font-bold text-[#FFB800] shrink-0">${s.duration}</span>
+              </div>
+              <h3 class="text-base font-bold uppercase tracking-wide text-white">${s.title}</h3>
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span class="truncate">${s.subtitle}</span>
+                <span class="text-[10px] font-bold uppercase text-[#00E5FF] shrink-0 ml-2">${s.exercises.length} exos</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedSessionId = btn.getAttribute('data-session-id');
+            state.lastSessionId = selectedSessionId;
+            prematchDismissed = false;
+            saveState();
+            initDraftForSession(selectedSessionId);
+            switchTab('workout');
+          });
+        });
+      }
+
+      // ============================================================
+      // 7. RENDU QUÊTE (SÉANCE EN COURS)
+      // ============================================================
+      function renderWorkout() {
+        const session = SESSIONS.find(s => s.id === selectedSessionId) || SESSIONS[0];
+        if (!Object.keys(draftSets).length || !draftSets[session.exercises[0].id]) {
+          initDraftForSession(session.id);
+        }
+        document.getElementById('active-session-day').textContent = `${session.code} · ${session.day} · ${session.duration}`;
+        document.getElementById('active-session-title').textContent = session.title;
+        document.getElementById('active-session-sub').textContent = session.warmup;
+        document.getElementById('workout-readiness-banner').classList.toggle('hidden', readiness !== 'tired');
+
+        const showPrematchBanner = isPreMatchDay() && session.id === 's1' && !prematchDismissed;
+        document.getElementById('prematch-safety-banner').classList.toggle('hidden', !showPrematchBanner);
+
+        const container = document.getElementById('workout-exercises');
+        container.innerHTML = session.exercises.map(ex => {
+          const rec = getRecommendation(ex);
+          const sets = draftSets[ex.id] || [];
+          const setsHtml = sets.map((st, idx) => `
+            <div class="grid grid-cols-[22px_1fr_1fr_42px] gap-2 items-center py-2 border-t border-[#00E5FF]/15">
+              <span class="text-xs font-bold text-[#00E5FF]/70 text-center tabular-nums">${idx + 1}</span>
+              <div class="flex items-center justify-between bg-[#06090F] border border-[#00E5FF]/25 p-1">
+                <button type="button" data-action="w-" data-ex="${ex.id}" data-idx="${idx}" class="w-8 h-8 bg-[#0C1320] text-[#00E5FF] font-bold text-base active:scale-90">−</button>
+                <span class="text-xs font-bold text-white tabular-nums">${st.weight}<span class="text-[10px] text-slate-400 ml-0.5">kg</span></span>
+                <button type="button" data-action="w+" data-ex="${ex.id}" data-idx="${idx}" class="w-8 h-8 bg-[#0C1320] text-[#00E5FF] font-bold text-base active:scale-90">+</button>
+              </div>
+              <div class="flex items-center justify-between bg-[#06090F] border border-[#00E5FF]/25 p-1">
+                <button type="button" data-action="r-" data-ex="${ex.id}" data-idx="${idx}" class="w-8 h-8 bg-[#0C1320] text-[#00E5FF] font-bold text-base active:scale-90">−</button>
+                <span class="text-xs font-bold text-white tabular-nums">${st.reps}<span class="text-[10px] text-slate-400 ml-0.5">${ex.unit}</span></span>
+                <button type="button" data-action="r+" data-ex="${ex.id}" data-idx="${idx}" class="w-8 h-8 bg-[#0C1320] text-[#00E5FF] font-bold text-base active:scale-90">+</button>
+              </div>
+              <button type="button" data-action="toggle" data-ex="${ex.id}" data-idx="${idx}" class="w-[42px] h-[42px] border flex items-center justify-center transition active:scale-90 ${st.done ? 'bg-[#00E5FF] border-[#00E5FF] text-[#041019] shadow-[0_0_12px_rgba(0,229,255,0.5)]' : 'bg-[#06090F] border-[#00E5FF]/30 text-transparent'}">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          `).join('');
+
+          return `
+            <div class="hud-panel p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    <h3 class="text-sm font-bold uppercase tracking-wide text-white">${ex.name}</h3>
+                    <button type="button" data-guide-ex="${ex.id}" aria-label="Voir le mouvement ${ex.name}" class="w-6 h-6 rounded-full bg-[#06090F] border border-[#00E5FF]/45 text-[11px] font-bold text-[#00E5FF] hover:bg-[#00E5FF]/15 active:scale-90 transition flex items-center justify-center shrink-0">?</button>
+                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 bg-[#00E5FF]/10 border border-[#00E5FF]/35 text-[#00E5FF]">${rec.profile.badge}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">${rec.lastText}${ex.note ? ' · ' + ex.note : ''}</p>
+                </div>
+                <span class="text-[10px] font-bold uppercase px-2 py-1 bg-[#06090F] border border-[#00E5FF]/25 text-slate-200 shrink-0 tabular-nums">${sets.length} sér.</span>
+              </div>
+              <div class="text-[11px] font-semibold text-[#00E5FF] bg-[#00E5FF]/8 border border-[#00E5FF]/30 px-2.5 py-1.5">
+                <span class="text-[#FFB800] font-bold uppercase tracking-wider mr-1">[OBJECTIF SYSTÈME]</span>${rec.recText}
+              </div>
+              <div>${setsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-guide-ex]').forEach(btn => {
+          btn.addEventListener('click', () => openExerciseGuide(btn.getAttribute('data-guide-ex')));
+        });
+
+        container.querySelectorAll('button[data-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-action');
+            const exId = btn.getAttribute('data-ex');
+            const idx = Number(btn.getAttribute('data-idx'));
+            const exDef = session.exercises.find(e => e.id === exId);
+            const row = draftSets[exId][idx];
+            if (!row || !exDef) return;
+            const weightStep = exDef.step || 1;
+            if (action === 'w+') row.weight = +(row.weight + weightStep).toFixed(1);
+            if (action === 'w-') row.weight = Math.max(0, +(row.weight - weightStep).toFixed(1));
+            if (action === 'r+') row.reps += 1;
+            if (action === 'r-') row.reps = Math.max(1, row.reps - 1);
+            if (action === 'toggle') {
+              row.done = !row.done;
+              if (row.done) {
+                showToast('[SÉRIE VALIDÉE] +20 XP');
+                startTimer(timerTotal);
+              }
+            }
+            renderWorkout();
+          });
+        });
+      }
+
+      // ============================================================
+      // 8. MINUTEUR DE REPOS FLOTTANT (WEB AUDIO + VIBRATION)
+      // ============================================================
+      function updateTimerUI() {
+        const m = Math.floor(timerLeft / 60);
+        const s = timerLeft % 60;
+        document.getElementById('timer-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        document.getElementById('btn-timer-toggle').textContent = timerRunning ? 'Pause' : 'Play';
+      }
+
+      function startTimer(sec) {
+        if (typeof sec === 'number') {
+          timerTotal = sec;
+          timerLeft = sec;
+        }
+        document.getElementById('floating-timer').classList.remove('hidden');
+        clearInterval(timerInterval);
+        timerRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          timerLeft -= 1;
+          if (timerLeft <= 0) {
+            clearInterval(timerInterval);
+            timerLeft = 0;
+            timerRunning = false;
+            updateTimerUI();
+            playBeep();
+            if (navigator.vibrate) try { navigator.vibrate([150, 80, 150]); } catch (_) {}
+            showToast('[REPOS TERMINÉ] Série suivante !');
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+
+      function toggleTimer() {
+        if (timerRunning) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          updateTimerUI();
+        } else {
+          if (timerLeft <= 0) timerLeft = timerTotal;
+          startTimer(timerLeft);
+        }
+      }
+
+      function closeTimer() {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('floating-timer').classList.add('hidden');
+      }
+
+      // ============================================================
+      // 9. STATS, 1RM EPLEY, GRAPHIQUE SVG NÉON & SOMMEIL
+      // ============================================================
+      function calcE1RM(weight, reps) {
+        if (!weight || weight <= 0 || !reps || reps <= 0) return 0;
+        return +(weight * (1 + reps / 30)).toFixed(1);
+      }
+
+      function getBestE1RM(exId) {
+        let best = 0;
+        state.workouts.forEach(w => {
+          const ex = (w.exercises || []).find(e => e.id === exId);
+          if (!ex) return;
+          (ex.sets || []).forEach(s => {
+            const val = calcE1RM(Number(s.weight), Number(s.reps));
+            if (val > best) best = val;
+          });
+        });
+        return best;
+      }
+
+      function renderProgress() {
+        document.getElementById('e1rm-cards').innerHTML = KEY_LIFTS.map(lift => {
+          const val = getBestE1RM(lift.id);
+          return `
+            <div class="hud-panel ${val > 0 ? 'hud-panel-gold' : ''} p-3.5">
+              <div class="flex items-center justify-between gap-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-300 truncate">${lift.label}</p>
+                ${val > 0 ? '<span class="text-[9px] font-bold px-1.5 py-0.5 bg-[#FFB800]/15 border border-[#FFB800]/50 text-[#FFB800]">PR</span>' : ''}
+              </div>
+              <p class="text-xl font-bold ${val > 0 ? 'text-[#FFB800] hud-gold-text' : 'text-slate-500'} mt-1 tabular-nums">${val > 0 ? val + ' kg' : '—'}</p>
+            </div>
+          `;
+        }).join('');
+
+        const select = document.getElementById('chart-exercise-select');
+        if (!select.options.length) {
+          select.innerHTML = KEY_LIFTS.map(l => `<option value="${l.id}">${l.label}</option>`).join('');
+          select.addEventListener('change', renderChart);
+        }
+        renderChart();
+
+        const mList = document.getElementById('metrics-list');
+        if (!state.metrics.length) {
+          mList.innerHTML = '<p class="text-xs text-slate-500 text-center py-2">Aucune mesure enregistrée.</p>';
+        } else {
+          mList.innerHTML = state.metrics.slice().reverse().slice(0, 8).map(m => `
+            <div class="flex items-center justify-between text-xs bg-[#06090F] border border-[#00E5FF]/20 px-3 py-2">
+              <span class="text-slate-400 font-semibold">${m.date}</span>
+              <span class="font-bold text-[#00E5FF] tabular-nums">${m.bw ? m.bw + ' kg' : '—'} · ${m.spanish ? m.spanish + 's' : '—'} · ${m.rkc ? m.rkc + 's' : '—'}</span>
+            </div>
+          `).join('');
+        }
+
+        const hList = document.getElementById('history-list');
+        if (!state.workouts.length) {
+          hList.innerHTML = '<div class="hud-panel p-5 text-center text-xs text-slate-400">Accomplis ta première quête pour afficher ton historique ici.</div>';
+        } else {
+          hList.innerHTML = state.workouts.slice().reverse().slice(0, 12).map(w => `
+            <div class="hud-panel p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-bold uppercase tracking-wide text-white truncate">${w.title}</h3>
+                <span class="text-[10px] font-bold text-[#00E5FF] shrink-0">${w.dateLabel}</span>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                <span>${(w.exercises || []).length} exos</span>
+                <span>·</span>
+                <span>Stamina : ${w.readiness === 'tired' ? 'Fatigué' : (w.readiness === 'medium' ? 'Moyen' : 'Frais')}</span>
+                ${w.newPR ? '<span class="ml-auto px-2 py-0.5 bg-[#FFB800]/15 border border-[#FFB800]/60 text-[#FFB800] font-bold text-[10px] uppercase tracking-wider">PR +30 XP</span>' : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+
+        renderSleepUI();
+      }
+
+      function renderSleepUI() {
+        document.querySelectorAll('.sleep-score-btn').forEach(btn => {
+          const val = Number(btn.getAttribute('data-sleep-score'));
+          const active = val === selectedSleepScore;
+          btn.className = 'sleep-score-btn min-h-[42px] border text-xs font-bold flex flex-col items-center justify-center active:scale-95 transition ' + (
+            active
+              ? 'bg-[#00E5FF]/20 border-[#00E5FF] text-[#00E5FF]'
+              : 'bg-[#06090F] border-[#00E5FF]/20 text-slate-400 hover:text-white'
+          );
+        });
+        document.getElementById('sleep-score-label').textContent = SLEEP_SCORE_LABELS[selectedSleepScore] || `${selectedSleepScore} / 5`;
+
+        document.querySelectorAll('.sleep-context-btn').forEach(btn => {
+          const active = btn.getAttribute('data-sleep-context') === selectedSleepContext;
+          btn.className = 'sleep-context-btn min-h-[38px] px-2 border text-[11px] font-bold uppercase tracking-wider active:scale-95 transition ' + (
+            active
+              ? 'bg-[#FFB800]/15 border-[#FFB800] text-[#FFB800]'
+              : 'bg-[#06090F] border-[#00E5FF]/20 text-slate-400 hover:text-white'
+          );
+        });
+
+        const logs = Array.isArray(state.sleepLogs) ? state.sleepLogs : [];
+        const recent = logs.slice(-7);
+        const avgEl = document.getElementById('sleep-avg-display');
+        const barsEl = document.getElementById('sleep-bars');
+
+        if (!recent.length) {
+          avgEl.textContent = '—';
+          barsEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-2">Enregistre ta première nuit pour suivre ta récupération.</p>';
+          return;
+        }
+
+        const avg = recent.reduce((acc, n) => acc + (Number(n.hours) || 0), 0) / recent.length;
+        avgEl.textContent = `${avg.toFixed(1)} h`;
+
+        barsEl.innerHTML = recent.slice().reverse().map(n => {
+          const pct = Math.min(100, Math.round(((Number(n.hours) || 0) / 10) * 100));
+          const isMatch = n.context === 'Jour de match';
+          return `
+            <div class="bg-[#06090F] border border-[#00E5FF]/20 px-3 py-2 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-slate-400 font-semibold">${n.date}</span>
+                  <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 ${isMatch ? 'bg-[#FFB800]/15 border border-[#FFB800]/50 text-[#FFB800]' : 'bg-[#0C1320] border border-[#00E5FF]/20 text-slate-300'} truncate">${n.context}</span>
+                </div>
+                <span class="font-bold text-white tabular-nums shrink-0">${n.hours}h · ${n.score}/5</span>
+              </div>
+              <div class="w-full h-1.5 hud-bar-track">
+                <div class="h-full ${isMatch ? 'hud-bar-fill-gold' : 'hud-bar-fill'}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderChart() {
+        const container = document.getElementById('progress-chart');
+        const exId = document.getElementById('chart-exercise-select').value;
+        const points = [];
+        state.workouts.forEach(w => {
+          const ex = (w.exercises || []).find(e => e.id === exId);
+          if (!ex || !ex.sets.length) return;
+          const maxW = Math.max(...ex.sets.map(s => Number(s.weight) || 0));
+          points.push({ label: w.dateLabel, value: maxW });
+        });
+
+        if (!points.length) {
+          container.innerHTML = '<p class="text-xs text-slate-500 text-center">Enregistre au moins une quête avec cet exercice pour tracer la courbe.</p>';
+          return;
+        }
+        const W = 300, H = 130, P = 20;
+        const vals = points.map(p => p.value);
+        const min = Math.min(...vals);
+        const max = Math.max(...vals);
+        const range = max - min || 1;
+        const coords = points.map((p, i) => {
+          const x = points.length === 1 ? W / 2 : P + (i / (points.length - 1)) * (W - P * 2);
+          const y = H - P - ((p.value - min) / range) * (H - P * 2);
+          return { x, y, v: p.value };
+        });
+        const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+        const dots = coords.map(c => `<circle cx="${c.x}" cy="${c.y}" r="4" fill="#00E5FF" stroke="#06090F" stroke-width="1.5" />`).join('');
+        const labels = coords.map(c => `<text x="${c.x}" y="${Math.max(12, c.y - 8)}" text-anchor="middle" fill="#E6F4FF" font-size="9" font-weight="700">${c.v}kg</text>`).join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-full">
+            <defs>
+              <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            ${points.length > 1 ? `<polyline fill="none" stroke="#00E5FF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#neonGlow)" points="${poly}" />` : ''}
+            ${dots}
+            ${labels}
+          </svg>
+        `;
+      }
+
+      // ============================================================
+      // 10. NAVIGATION & ÉVÉNEMENTS
+      // ============================================================
+      function switchTab(tab) {
+        document.getElementById('view-home').classList.toggle('hidden', tab !== 'home');
+        document.getElementById('view-workout').classList.toggle('hidden', tab !== 'workout');
+        document.getElementById('view-progress').classList.toggle('hidden', tab !== 'progress');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === tab;
+          btn.className = 'nav-btn min-h-[48px] flex flex-col items-center justify-center py-1 transition active:scale-95 ' + (
+            active ? 'text-[#00E5FF] bg-[#00E5FF]/12 border-t-2 border-[#00E5FF]' : 'text-slate-400 hover:text-white border-t-2 border-transparent'
+          );
+        });
+
+        if (tab === 'home') { renderStatus(); renderWeekStrip(); renderReadiness(); renderSessionCards(); }
+        if (tab === 'workout') renderWorkout();
+        if (tab === 'progress') renderProgress();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.querySelectorAll('.readiness-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          readiness = btn.getAttribute('data-readiness');
+          state.readiness = readiness;
+          saveState();
+          renderReadiness();
+          initDraftForSession(selectedSessionId);
+          showToast(readiness === 'tired' ? '[STAMINA BASSE] −1 série & 2 RIR' : '[STAMINA MISE À JOUR]');
+        });
+      });
+
+      document.getElementById('btn-change-session').addEventListener('click', () => switchTab('home'));
+      document.getElementById('btn-switch-s3').addEventListener('click', () => {
+        selectedSessionId = 's3';
+        state.lastSessionId = 's3';
+        prematchDismissed = false;
+        saveState();
+        initDraftForSession('s3');
+        renderWorkout();
+        showToast('[QUÊTE CHANGÉE] Séance 3 — Dos');
+      });
+      document.getElementById('btn-switch-s4').addEventListener('click', () => {
+        selectedSessionId = 's4';
+        state.lastSessionId = 's4';
+        prematchDismissed = false;
+        saveState();
+        initDraftForSession('s4');
+        renderWorkout();
+        showToast('[QUÊTE CHANGÉE] Séance 4 — Léger');
+      });
+      document.getElementById('btn-dismiss-prematch').addEventListener('click', () => {
+        prematchDismissed = true;
+        renderWorkout();
+      });
+
+      document.getElementById('btn-sleep-minus').addEventListener('click', () => {
+        const input = document.getElementById('input-sleep-hours');
+        input.value = Math.max(0, +(Number(input.value || 7.5) - 0.5).toFixed(1));
+      });
+      document.getElementById('btn-sleep-plus').addEventListener('click', () => {
+        const input = document.getElementById('input-sleep-hours');
+        input.value = Math.min(16, +(Number(input.value || 7.5) + 0.5).toFixed(1));
+      });
+      document.querySelectorAll('.sleep-score-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedSleepScore = Number(btn.getAttribute('data-sleep-score'));
+          renderSleepUI();
+        });
+      });
+      document.querySelectorAll('.sleep-context-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedSleepContext = btn.getAttribute('data-sleep-context');
+          renderSleepUI();
+        });
+      });
+      document.getElementById('btn-save-sleep').addEventListener('click', () => {
+        const hours = Number(document.getElementById('input-sleep-hours').value);
+        if (!hours || hours <= 0) return showToast('[ERREUR] Indique une durée valide.');
+        if (!Array.isArray(state.sleepLogs)) state.sleepLogs = [];
+        state.sleepLogs.push({
+          date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }),
+          hours: +hours.toFixed(1),
+          score: selectedSleepScore,
+          context: selectedSleepContext
+        });
+        saveState();
+        renderSleepUI();
+        renderStatus();
+        showToast('[RÉCUPÉRATION SAUVÉE] +15 XP');
+      });
+
+      document.querySelectorAll('.timer-preset').forEach(btn => {
+        btn.addEventListener('click', () => startTimer(Number(btn.getAttribute('data-timer'))));
+      });
+      document.getElementById('btn-timer-toggle').addEventListener('click', toggleTimer);
+      document.getElementById('btn-timer-close').addEventListener('click', closeTimer);
+
+      document.getElementById('btn-finish-workout').addEventListener('click', () => {
+        const session = SESSIONS.find(s => s.id === selectedSessionId) || SESSIONS[0];
+        let newPR = false;
+        let doneSetsCount = 0;
+        const savedExercises = session.exercises.map(ex => {
+          const sets = (draftSets[ex.id] || []).map(s => {
+            if (s.done) doneSetsCount += 1;
+            return { weight: Number(s.weight) || 0, reps: Number(s.reps) || 0, done: !!s.done };
+          });
+          const prevBest = getBestE1RM(ex.id);
+          const curBest = Math.max(0, ...sets.map(s => calcE1RM(s.weight, s.reps)));
+          if (curBest > prevBest && prevBest > 0) newPR = true;
+          return { id: ex.id, name: ex.name, sets };
+        });
+
+        const now = new Date();
+        state.workouts.push({
+          id: 'w_' + Date.now(),
+          sessionId: session.id,
+          title: session.title,
+          date: now.toISOString(),
+          dateLabel: now.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }),
+          readiness,
+          newPR,
+          exercises: savedExercises
+        });
+        saveState();
+        initDraftForSession(session.id);
+        closeTimer();
+        const xpGain = 100 + (doneSetsCount * 20) + (newPR ? 30 : 0);
+        showToast(newPR ? `[QUÊTE ACCOMPLIE] +${xpGain} XP · NOUVEAU PR !` : `[QUÊTE ACCOMPLIE] +${xpGain} XP`);
+        switchTab('progress');
+      });
+
+      document.getElementById('btn-save-metrics').addEventListener('click', () => {
+        const bw = document.getElementById('input-bodyweight').value.trim();
+        const spanish = document.getElementById('input-spanish').value.trim();
+        const rkc = document.getElementById('input-rkc').value.trim();
+        if (!bw && !spanish && !rkc) return showToast('[ERREUR] Remplis au moins une valeur.');
+        state.metrics.push({
+          date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }),
+          bw: bw ? Number(bw) : null,
+          spanish: spanish ? Number(spanish) : null,
+          rkc: rkc ? Number(rkc) : null
+        });
+        saveState();
+        document.getElementById('input-bodyweight').value = '';
+        document.getElementById('input-spanish').value = '';
+        document.getElementById('input-rkc').value = '';
+        renderProgress();
+        showToast('[MESURE ENREGISTRÉE]');
+      });
+
+      // Modale Profil + Export / Import JSON
+      const modal = document.getElementById('profile-modal');
+      document.getElementById('btn-open-profile').addEventListener('click', () => {
+        const rpg = computePlayerRPG();
+        document.getElementById('modal-workout-count').textContent = String(state.workouts.length);
+        document.getElementById('modal-metric-count').textContent = String(state.metrics.length);
+        document.getElementById('modal-sleep-count').textContent = String((state.sleepLogs || []).length);
+        document.getElementById('modal-xp-total').textContent = `${rpg.totalXP} XP`;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('btn-close-profile').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `track-and-jump-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        showToast('[EXPORT JSON TÉLÉCHARGÉ]');
+      });
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            state = {
+              workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
+              metrics: Array.isArray(parsed.metrics) ? parsed.metrics : [],
+              sleepLogs: Array.isArray(parsed.sleepLogs) ? parsed.sleepLogs : [],
+              readiness: parsed.readiness || 'fresh',
+              lastSessionId: parsed.lastSessionId || 's1'
+            };
+            readiness = state.readiness;
+            selectedSessionId = state.lastSessionId;
+            saveState();
+            initDraftForSession(selectedSessionId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            switchTab('home');
+            showToast('[DONNÉES IMPORTÉES]');
+          } catch (_) {
+            showToast('[ERREUR] Fichier JSON invalide.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btn-reset-data').addEventListener('click', () => {
+        state = { workouts: [], metrics: [], sleepLogs: [], readiness: 'fresh', lastSessionId: 's1' };
+        readiness = 'fresh';
+        selectedSessionId = 's1';
+        prematchDismissed = false;
+        saveState();
+        initDraftForSession('s1');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        switchTab('home');
+        showToast('[SYSTÈME RÉINITIALISÉ]');
+      });
+
+      // ============================================================
+      // 11. GUIDE D'EXÉCUTION & ANIMATIONS SVG HORS LIGNE
+      // ============================================================
+      const EXERCISE_GUIDES = {
+        spanish_squat: { title: 'Spanish Squat (isométrie)', tempo: 'Iso · 30–45s · Repos 60s', svg: 'iso_squat', cues: ['Place la sangle juste derrière les genoux et recule pour créer une forte tension.', 'Descends jusqu’à ~70° de flexion de genou en gardant les tibias verticaux.', 'Maintiens la poitrine haute et contracte les quadriceps sans bloquer la respiration.'], mistake: 'Laisser les genoux s’avancer ou arrondir le bas du dos.' },
+        box_jumps: { title: 'Box Jumps', tempo: 'Explosif · Repos 120s', svg: 'jump', cues: ['Fais une flexion rapide des hanches avec un balancier énergique des bras.', 'Pousse le sol fort et ramène les genoux haut vers la poitrine.', 'Atterris souplement sur la boîte, pieds à plat, puis redescends en marchant.'], mistake: 'Atterrir jambes tendues ou enchaîner les sauts en mode cardio.' },
+        trap_bar_squat: { title: 'Trap Bar / Back Squat', tempo: 'Tempo 3-0-X · Repos 120s', svg: 'squat', cues: ['Pieds largeur d’épaules, gaine fortement les abdos avant de descendre.', 'Contrôle la descente en 3 secondes en gardant le dos neutre et droit.', 'Remonte de façon explosive en poussant fort dans tout le pied.'], mistake: 'Rentrer les genoux vers l’intérieur (valgus) à la remontée.' },
+        fentes_bulgares: { title: 'Fentes Bulgares', tempo: 'Tempo 2-1-1 · Repos 90s', svg: 'lunge', cues: ['Pied arrière posé sur le banc, 85 % du poids sur la jambe avant.', 'Descends en contrôlant jusqu’à ce que le genou arrière frôle le sol.', 'Pousse dans le talon et le milieu du pied avant pour remonter droit.'], mistake: 'Mettre trop de poids sur le pied arrière ou cambrer excessivement.' },
+        leg_curl: { title: 'Leg Curl', tempo: 'Tempo 2-1-1 · Repos 60–90s', svg: 'leg_curl', cues: ['Aligne l’axe de rotation de la machine avec celui de tes genoux.', 'Ramène les talons vers les fessiers en contractant fort les ischios 1 s.', 'Freine la phase de retour sur 2 secondes sans relâcher la tension.'], mistake: 'Décoller les hanches du banc ou donner un à-coup avec le dos.' },
+        mollets_debout: { title: 'Mollets debout', tempo: 'Tempo 2-2-1 · Repos 60s', svg: 'calf', cues: ['Descends les talons le plus bas possible et fais une pause de 2 secondes.', 'Monte haut sur la pointe des pieds en poussant via le gros orteil.', 'Garde les genoux tendus (sans verrouiller violemment) et le buste droit.'], mistake: 'Rebondir vite en bas sans profiter de l’étirement tendineux.' },
+        planche_rkc: { title: 'Planche RKC (isométrie)', tempo: 'Iso · 30–45s · Repos 60s', svg: 'plank', cues: ['Coudes sous les épaules, serre les poings et les fessiers au maximum.', 'Tire virtuellement les coudes vers les orteils et les orteils vers les coudes.', 'Rétroverse légèrement le bassin pour aplatir le bas du dos.'], mistake: 'Creuser les lombaires ou tenir passivement plus de 45 secondes.' },
+        medecine_ball: { title: 'Med Ball / Pompes claquées', tempo: 'Explosif · Repos 90s', svg: 'medball', cues: ['Engage les abdos et expulse la balle depuis la poitrine à vitesse maximale.', 'Termine l’extension complète des bras et des épaules vers l’avant.', 'Pour les pompes claquées, garde le corps gainé et amortis coudes fléchis.'], mistake: 'Pousser trop lentement ou laisser tomber les hanches en bas.' },
+        dev_couche_halt: { title: 'Développé couché haltères', tempo: 'Tempo 2-1-1 · Repos 90–120s', svg: 'bench', cues: ['Omoplates serrées et abaissées dans le banc, pieds bien ancrés au sol.', 'Descends les haltères avec les coudes à ~45° par rapport au buste.', 'Pousse vers le haut en gardant le contrôle sans cogner les haltères.'], mistake: 'Écarter les coudes à 90° (stress excessif sur les épaules).' },
+        dev_incline_halt: { title: 'Développé incliné 30°', tempo: 'Tempo 2-1-1 · Repos 90s', svg: 'incline', cues: ['Règle le banc à 30° (pas plus haut pour cibler le haut des pecs).', 'Descends les haltères jusqu’au niveau des clavicules/haut de poitrine.', 'Pousse en ligne légèrement convergente tout en gardant les épaules basses.'], mistake: 'Mettre le banc à 45–60° et tout transférer sur les épaules.' },
+        dev_militaire: { title: 'Développé militaire', tempo: 'Tempo 2-0-1 · Repos 90s', svg: 'ohp', cues: ['Debout, serre fessiers et abdos pour verrouiller la colonne vertébrale.', 'Pousse la charge à la verticale au-dessus du milieu du crâne.', 'Contrôle la descente jusqu’au niveau du menton/haut des épaules.'], mistake: 'Cambrer fortement le bas du dos pour tricher sur la fin de série.' },
+        ecartes: { title: 'Écartés haltères', tempo: 'Tempo 3-1-1 · Repos 60–90s', svg: 'fly', cues: ['Garde une légère flexion fixe des coudes du début à la fin.', 'Ouvre les bras sur 3 secondes jusqu’à sentir un bon étirement des pecs.', 'Referme en imaginant enlacer un grand arbre, sans coller les poids.'], mistake: 'Descendre trop lourd et plier les coudes en mode développé.' },
+        dips_lestes: { title: 'Dips lestés', tempo: 'Tempo 2-1-1 · Repos 90–120s', svg: 'dips', cues: ['Penche légèrement le buste vers l’avant pour engager pectoraux et triceps.', 'Descends jusqu’à ce que les bras forment un angle d’environ 90°.', 'Pousse fort vers le haut en gardant les épaules loin des oreilles.'], mistake: 'Descendre trop bas si tu sens une gêne à l’avant de l’épaule.' },
+        ext_poulie_corde: { title: 'Extensions triceps corde', tempo: 'Tempo 2-0-1 · Repos 60s', svg: 'triceps', cues: ['Fixe les coudes le long des côtes, seul l’avant-bras doit bouger.', 'Écarte la corde en bas pour verrouiller complètement les triceps.', 'Remonte en contrôlant 2 secondes sans laisser la poulie te tirer.'], mistake: 'Avancer les épaules ou balancer le buste pour pousser la charge.' },
+        pallof_press: { title: 'Pallof Press (anti-rotation)', tempo: 'Iso · 15–25s/côté · Repos 60s', svg: 'pallof', cues: ['Place-toi de profil à la poulie, pieds écartés largeur d’épaules.', 'Tends les bras droit devant la poitrine sans laisser le buste tourner.', 'Respire calmement en maintenant la sangle abdominale verrouillée.'], mistake: 'Tordre les épaules vers la poulie ou hausser les trapèzes.' },
+        tractions_lestees: { title: 'Tractions lestées', tempo: 'Tempo 2-1-1 · Repos 120s', svg: 'pullup', cues: ['Démarre bras tendus, abaisse les épaules puis tire les coudes vers les hanches.', 'Monte le menton/haut de poitrine au-dessus de la barre sans élan.', 'Redescends en contrôle complet sur 2 secondes jusqu’à l’étirement.'], mistake: 'Faire des demi-répétitions ou donner des coups de genoux (kipping).' },
+        rowing_halt: { title: 'Rowing haltère 1 bras', tempo: 'Tempo 2-1-1 · Repos 90s', svg: 'row', cues: ['Dos plat parallèle au sol, appui solide de la main libre sur le banc.', 'Tire l’haltère vers la hanche (pas vers l’épaule) en serrant l’omoplate.', 'Contrôle la descente pour étirer le grand dorsal sans tourner le bassin.'], mistake: 'Tirer trop vite avec le biceps et vriller tout le torse.' },
+        tirage_horiz: { title: 'Tirage horizontal poulie', tempo: 'Tempo 2-1-1 · Repos 90s', svg: 'row', cues: ['Buste droit et poitrine fière, légère flexion des genoux.', 'Tire la poignée vers le nombril en rapprochant fortement les omoplates.', 'Garde 1 seconde de contraction avant de laisser repartir les bras.'], mistake: 'Se pencher trop en arrière pour lancer le poids.' },
+        face_pulls: { title: 'Face Pulls', tempo: 'Tempo 2-1-1 · Repos 60s', svg: 'facepull', cues: ['Corde réglée hauteur du front, tire vers les yeux en écartant les mains.', 'Termine avec les pouces pointés vers l’arrière (rotation externe d’épaule).', 'Concentre-toi sur l’arrière d’épaule et le milieu du dos.'], mistake: 'Mettre trop lourd et cambrer le dos en tirant au menton.' },
+        curl_incline: { title: 'Curl haltères incliné', tempo: 'Tempo 2-1-1 · Repos 60s', svg: 'curl', cues: ['Banc à 45°, épaules bien en arrière et coudes pointés vers le sol.', 'Fléchis les bras sans avancer les coudes vers l’avant.', 'Redescends jusqu’à l’étirement quasi complet du biceps.'], mistake: 'Décoller les omoplates ou prendre de l’élan avec les épaules.' },
+        curl_marteau: { title: 'Curl marteau', tempo: 'Tempo 2-0-1 · Repos 60s', svg: 'curl', cues: ['Prise neutre (paumes face à face) pour cibler brachial et avant-bras.', 'Garde les coudes collés au corps et les poignets bien droits.', 'Contrôle toute la descente sans balancer le buste.'], mistake: 'Casser les poignets ou balancer les hanches.' },
+        farmers_walk: { title: "Farmer's Walk", tempo: 'Continu · 25m · Repos 90s', svg: 'walk', cues: ['Soulève les haltères dos droit, abaisse et fixe les épaules.', 'Marche à pas rapides et contrôlés en gardant le regard droit devant.', 'Serre fort les poignées pour engager avant-bras, trapèzes et gainage.'], mistake: 'Marcher en se penchant d’un côté ou en laissant tomber les épaules.' },
+        landmine_press: { title: 'Landmine Press', tempo: 'Tempo 2-0-1 · Repos 90s', svg: 'incline', cues: ['Tiens l’extrémité de la barre au niveau de l’épaule, coude proche du corps.', 'Pousse en diagonale vers le haut en gainant fort les obliques.', 'Contrôle le retour sans laisser l’épaule partir vers l’arrière.'], mistake: 'Cambrement lombaire en fin de poussée.' },
+        pompes_explo: { title: 'Pompes lestées / explosives', tempo: 'Explosif · Repos 90s', svg: 'medball', cues: ['Corps aligné tête-bassin-talons, abdos et fessiers serrés.', 'Descends vite et contrôlé, puis repousse le sol au maximum.', 'Garde les coudes à 45° pour protéger les épaules.'], mistake: 'Laisser le bassin s’affaisser vers le sol.' },
+        superset_bras: { title: 'Superset Curl marteau + Triceps', tempo: 'Tempo 2-0-1 · Repos 75s', svg: 'curl', cues: ['Enchaîne immédiatement les curls marteau puis les extensions triceps.', 'Garde une exécution propre sans élan même sur les dernières reps.', 'Verrouille bien les coudes en bas des extensions triceps.'], mistake: 'Prendre une pause trop longue entre les deux exercices du superset.' },
+        kb_swings: { title: 'Kettlebell Swings', tempo: 'Explosif · Repos 90s', svg: 'hinge', cues: ['Pousse les hanches vers l’arrière (charnière de hanche, pas un squat).', 'Projette le kettlebell grâce à une extension explosive des hanches.', 'Les bras restent relâchés : ils guident juste la charge jusqu’à hauteur poitrine.'], mistake: 'Tirer le kettlebell avec les épaules ou arrondir le bas du dos.' }
+      };
+
+      function getExerciseSVG(type) {
+        const floor = '<line x1="20" y1="108" x2="180" y2="108" stroke="#1E3A5F" stroke-width="2" stroke-linecap="round"/>';
+        switch (type) {
+          case 'squat':
+          case 'iso_squat':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              ${type === 'iso_squat' ? '<line x1="48" y1="76" x2="96" y2="76" stroke="#00E5FF" stroke-width="2.5" stroke-dasharray="4 3" class="svg-anim-iso"/>' : ''}
+              <g class="${type === 'iso_squat' ? 'svg-anim-iso' : 'svg-anim-squat'}">
+                <circle cx="100" cy="30" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+                <line x1="100" y1="38" x2="94" y2="68" stroke="#E6F4FF" stroke-width="3" stroke-linecap="round"/>
+                <line x1="74" y1="42" x2="126" y2="42" stroke="#00E5FF" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="72" cy="42" r="6" fill="#00E5FF"/>
+                <circle cx="128" cy="42" r="6" fill="#00E5FF"/>
+                <line x1="94" y1="68" x2="112" y2="86" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <line x1="112" y1="86" x2="106" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+            </svg>`;
+          case 'hinge':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <line x1="90" y1="82" x2="98" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <g class="svg-anim-hinge">
+                <line x1="90" y1="82" x2="90" y2="42" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="90" cy="32" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+                <line x1="90" y1="50" x2="128" y2="62" stroke="#00E5FF" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="132" cy="64" r="6.5" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'lunge':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <rect x="34" y="84" width="28" height="24" fill="#0C1320" stroke="#1E3A5F" stroke-width="1.5"/>
+              <g class="svg-anim-squat">
+                <circle cx="106" cy="28" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+                <line x1="106" y1="36" x2="102" y2="64" stroke="#E6F4FF" stroke-width="3" stroke-linecap="round"/>
+                <line x1="102" y1="64" x2="128" y2="78" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+                <line x1="102" y1="64" x2="72" y2="82" stroke="#94A3B8" stroke-width="2.8" stroke-linecap="round"/>
+                <circle cx="104" cy="64" r="4.5" fill="#00E5FF"/>
+              </g>
+              <line x1="128" y1="78" x2="128" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="72" y1="82" x2="48" y2="84" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`;
+          case 'leg_curl':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <rect x="44" y="72" width="72" height="10" fill="#0C1320" stroke="#1E3A5F" stroke-width="1.5"/>
+              <circle cx="52" cy="60" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+              <line x1="60" y1="66" x2="112" y2="74" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+              <g class="svg-anim-leg-curl">
+                <line x1="112" y1="74" x2="152" y2="74" stroke="#00E5FF" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="152" cy="74" r="5" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'calf':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <g class="svg-anim-calf">
+                <circle cx="100" cy="24" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+                <line x1="100" y1="32" x2="100" y2="66" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="100" y1="66" x2="100" y2="100" stroke="#00E5FF" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="94" y1="100" x2="112" y2="106" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </svg>`;
+          case 'jump':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <rect x="122" y="68" width="46" height="40" fill="#0C1320" stroke="#00E5FF" stroke-width="2"/>
+              <path d="M62 84 Q 96 20 142 54" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7"/>
+              <g class="svg-anim-jump">
+                <circle cx="64" cy="48" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+                <line x1="64" y1="56" x2="64" y2="82" stroke="#E6F4FF" stroke-width="3" stroke-linecap="round"/>
+                <line x1="64" y1="82" x2="58" y2="104" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+                <line x1="64" y1="82" x2="72" y2="104" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </svg>`;
+          case 'bench':
+          case 'incline':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <line x1="48" y1="${type === 'incline' ? '64' : '82'}" x2="132" y2="82" stroke="#1E3A5F" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="56" cy="${type === 'incline' ? '52' : '72'}" r="7.5" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+              <line x1="64" y1="${type === 'incline' ? '58' : '76'}" x2="122" y2="76" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+              <g class="svg-anim-press-v">
+                <line x1="88" y1="${type === 'incline' ? '64' : '72'}" x2="88" y2="48" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+                <rect x="74" y="42" width="28" height="8" rx="4" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'ohp':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <circle cx="100" cy="36" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+              <line x1="100" y1="44" x2="100" y2="76" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="100" y1="76" x2="92" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="100" y1="76" x2="108" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <g class="svg-anim-press-v">
+                <line x1="70" y1="52" x2="130" y2="52" stroke="#00E5FF" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="68" cy="52" r="5" fill="#00E5FF"/>
+                <circle cx="132" cy="52" r="5" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'dips':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <line x1="60" y1="62" x2="140" y2="62" stroke="#1E3A5F" stroke-width="4" stroke-linecap="round"/>
+              <line x1="60" y1="62" x2="60" y2="108" stroke="#1E3A5F" stroke-width="3"/>
+              <line x1="140" y1="62" x2="140" y2="108" stroke="#1E3A5F" stroke-width="3"/>
+              <g class="svg-anim-dips">
+                <circle cx="100" cy="26" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+                <line x1="100" y1="34" x2="98" y2="68" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="98" y1="68" x2="106" y2="92" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="100" cy="48" r="4" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'pullup':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              <line x1="40" y1="18" x2="160" y2="18" stroke="#00E5FF" stroke-width="4" stroke-linecap="round"/>
+              <g class="svg-anim-pullup">
+                <line x1="82" y1="18" x2="92" y2="48" stroke="#00E5FF" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="118" y1="18" x2="108" y2="48" stroke="#00E5FF" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="100" cy="34" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+                <line x1="100" y1="42" x2="100" y2="78" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="100" y1="78" x2="94" y2="104" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+                <line x1="100" y1="78" x2="106" y2="104" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </svg>`;
+          case 'row':
+          case 'facepull':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <line x1="28" y1="54" x2="96" y2="54" stroke="#1E3A5F" stroke-width="2" stroke-dasharray="3 3"/>
+              <circle cx="116" cy="32" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+              <line x1="116" y1="40" x2="112" y2="76" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="112" y1="76" x2="104" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="112" y1="76" x2="122" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <g class="svg-anim-row-pull">
+                <line x1="76" y1="54" x2="114" y2="54" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="72" cy="54" r="6" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'curl':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <circle cx="100" cy="24" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+              <line x1="100" y1="32" x2="100" y2="78" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="100" y1="78" x2="96" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="100" y1="78" x2="106" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <g class="svg-anim-curl">
+                <line x1="100" y1="62" x2="132" y2="62" stroke="#00E5FF" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="134" cy="62" r="5.5" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'triceps':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <line x1="56" y1="14" x2="56" y2="52" stroke="#1E3A5F" stroke-width="2"/>
+              <circle cx="100" cy="26" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+              <line x1="100" y1="34" x2="100" y2="78" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="100" y1="78" x2="96" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="100" y1="78" x2="106" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <g class="svg-anim-triceps">
+                <line x1="96" y1="66" x2="62" y2="66" stroke="#00E5FF" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="60" cy="66" r="5.5" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'fly':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <circle cx="100" cy="36" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+              <line x1="90" y1="58" x2="110" y2="58" stroke="#E6F4FF" stroke-width="4" stroke-linecap="round"/>
+              <g class="svg-anim-fly-l">
+                <line x1="90" y1="58" x2="48" y2="58" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="44" cy="58" r="5" fill="#00E5FF"/>
+              </g>
+              <g class="svg-anim-fly-r">
+                <line x1="110" y1="58" x2="152" y2="58" stroke="#00E5FF" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="156" cy="58" r="5" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'plank':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <g class="svg-anim-iso">
+                <circle cx="52" cy="70" r="7.5" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+                <line x1="60" y1="74" x2="148" y2="96" stroke="#00E5FF" stroke-width="4" stroke-linecap="round"/>
+                <line x1="66" y1="78" x2="66" y2="106" stroke="#E6F4FF" stroke-width="3" stroke-linecap="round"/>
+                <line x1="148" y1="96" x2="148" y2="106" stroke="#E6F4FF" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <path d="M84 62h32" stroke="#00E5FF" stroke-width="2" stroke-dasharray="3 3"/>
+            </svg>`;
+          case 'pallof':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <circle cx="100" cy="26" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+              <line x1="100" y1="34" x2="100" y2="76" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="100" y1="76" x2="92" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="100" y1="76" x2="108" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="28" y1="54" x2="100" y2="54" stroke="#1E3A5F" stroke-width="2" stroke-dasharray="3 3"/>
+              <g class="svg-anim-press-h">
+                <line x1="100" y1="54" x2="132" y2="54" stroke="#00E5FF" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="136" cy="54" r="5" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'medball':
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <rect x="166" y="20" width="8" height="88" fill="#1E3A5F"/>
+              <circle cx="58" cy="30" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+              <line x1="58" y1="38" x2="58" y2="78" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="58" y1="78" x2="48" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <line x1="58" y1="78" x2="68" y2="108" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+              <g class="svg-anim-medball">
+                <circle cx="88" cy="50" r="9" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+          case 'walk':
+          default:
+            return `<svg viewBox="0 0 200 120" class="w-full h-full">
+              ${floor}
+              <g class="svg-anim-walk">
+                <circle cx="100" cy="26" r="8" fill="none" stroke="#E6F4FF" stroke-width="2.5"/>
+                <line x1="100" y1="34" x2="100" y2="76" stroke="#E6F4FF" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="100" y1="76" x2="90" y2="106" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+                <line x1="100" y1="76" x2="112" y2="106" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+                <line x1="90" y1="48" x2="86" y2="76" stroke="#E6F4FF" stroke-width="2.5"/>
+                <line x1="110" y1="48" x2="114" y2="76" stroke="#E6F4FF" stroke-width="2.5"/>
+                <rect x="80" y="76" width="12" height="10" fill="#00E5FF"/>
+                <rect x="108" y="76" width="12" height="10" fill="#00E5FF"/>
+              </g>
+            </svg>`;
+        }
+      }
+
+      const guideModal = document.getElementById('guide-modal');
+      function openExerciseGuide(exId) {
+        const g = EXERCISE_GUIDES[exId];
+        if (!g) return;
+        const session = SESSIONS.find(s => s.id === selectedSessionId) || SESSIONS[0];
+        const ex = session.exercises.find(e => e.id === exId);
+        const profile = ex ? (PROGRESSION_PROFILES[ex.profile] || PROGRESSION_PROFILES.upper_compound) : null;
+
+        document.getElementById('guide-title').textContent = g.title;
+        document.getElementById('guide-badge').textContent = profile ? profile.badge : 'Technique';
+        document.getElementById('guide-tempo').textContent = g.tempo;
+        document.getElementById('guide-svg-box').innerHTML = getExerciseSVG(g.svg);
+        document.getElementById('guide-cues').innerHTML = g.cues.map((c, i) => `
+          <li class="flex items-start gap-2.5 bg-[#06090F] border border-[#00E5FF]/20 px-3 py-2">
+            <span class="w-5 h-5 bg-[#00E5FF]/15 border border-[#00E5FF]/40 text-[#00E5FF] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+            <span>${c}</span>
+          </li>
+        `).join('');
+        document.getElementById('guide-mistake').textContent = g.mistake;
+
+        guideModal.classList.remove('hidden');
+        guideModal.classList.add('flex');
+      }
+
+      function closeExerciseGuide() {
+        guideModal.classList.add('hidden');
+        guideModal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-close-guide').addEventListener('click', closeExerciseGuide);
+      document.getElementById('btn-close-guide-x').addEventListener('click', closeExerciseGuide);
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) closeExerciseGuide();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !guideModal.classList.contains('hidden')) closeExerciseGuide();
+      });
+
+      // Démarrage immédiat
+      initDraftForSession(selectedSessionId);
+      updateTimerUI();
+      switchTab('home');
+    })();
+  </script>
+</body>
+</html>
