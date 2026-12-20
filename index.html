@@ -1916,5 +1916,83 @@
       switchTab('home');
     })();
   </script>
+  <!-- Firebase Cloud Sync (Track & Jump) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBwPhHNyg94cOGiTdScNqUlvLg-LQBIOJI",
+    authDomain: "track-d158a.firebaseapp.com",
+    projectId: "track-d158a",
+    storageBucket: "track-d158a.firebasestorage.app",
+    messagingSenderId: "322569517694",
+    appId: "1:322569517694:web:8d2d68af3422c76ce5b62f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Clé principale utilisée par ton localStorage (mets toutes tes données sous un seul objet)
+  function collectLocalData() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      data[k] = localStorage.getItem(k);
+    }
+    return { updatedAt: Date.now(), storage: data };
+  }
+
+  function applyCloudData(cloudData) {
+    if (!cloudData || !cloudData.storage) return;
+    Object.entries(cloudData.storage).forEach(([k, v]) => {
+      if (v !== null && v !== undefined) localStorage.setItem(k, v);
+    });
+  }
+
+  let currentUser = null;
+  let saveTimer = null;
+
+  async function pushToCloud() {
+    if (!currentUser) return;
+    try {
+      await setDoc(doc(db, "users", currentUser.uid), collectLocalData(), { merge: true });
+      console.log("[Firebase] Sauvegarde cloud OK");
+    } catch (e) {
+      console.warn("[Firebase] Erreur sauvegarde :", e);
+    }
+  }
+
+  // Expose une fonction globale que le reste de l'app peut appeler si besoin
+  window.syncToFirebase = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(pushToCloud, 800);
+  };
+
+  // Intercepte automatiquement chaque localStorage.setItem pour sauvegarder dans le cloud
+  const originalSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (key, value) {
+    originalSetItem(key, value);
+    window.syncToFirebase();
+  };
+
+  // Connexion anonyme automatique + restauration si la mémoire locale est vide
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      currentUser = user;
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (snap.exists() && localStorage.length === 0) {
+        applyCloudData(snap.data());
+        location.reload();
+      } else {
+        pushToCloud();
+      }
+    }
+  });
+
+  signInAnonymously(auth).catch((err) => console.warn("[Firebase Auth]", err));
+</script>
 </body>
 </html>
